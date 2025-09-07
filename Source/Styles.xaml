@@ -1,0 +1,234 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:EmailSenderApp">
+    
+    <!-- Палитра -->
+    <Color x:Key="PrimaryColor">#4A90E2</Color>
+    <Color x:Key="PrimaryHoverColor">#357ABD</Color>
+    <Color x:Key="BackgroundColor">#F7F9FB</Color>
+    <Color x:Key="CardColor">#FFFFFF</Color>
+    <Color x:Key="BorderColor">#DDDDDD</Color>
+    <Color x:Key="TextMutedColor">#666666</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource PrimaryHoverColor}"/>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}"/>
+    <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}"/>
+    <SolidColorBrush x:Key="BorderBrushColor" Color="{StaticResource BorderColor}"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}"/>
+
+    <!-- Кнопка: безопасные анимации (только масштаб и оверлей по непрозрачности) -->
+    <Style TargetType="Button" x:Key="AnimatedButton">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <!-- Основной фон (один раз задаём эффект) -->
+                        <Border x:Name="Bg"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="BtnScale" ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.12"/>
+                            </Border.Effect>
+                        </Border>
+
+                        <!-- Оверлеи для подсветки / нажатия -->
+                        <Border x:Name="HoverOverlay" CornerRadius="8" Background="Black" Opacity="0"/>
+                        <Border x:Name="PressedOverlay" CornerRadius="8" Background="Black" Opacity="0"/>
+
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <!-- Hover: масштаб + легкий оверлей -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                         Storyboard.TargetProperty="ScaleX"
+                                                         To="1.03" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                         Storyboard.TargetProperty="ScaleY"
+                                                         To="1.03" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.06" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                         Storyboard.TargetProperty="ScaleX"
+                                                         To="1" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="BtnScale"
+                                                         Storyboard.TargetProperty="ScaleY"
+                                                         To="1" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <!-- Pressed: быстро показываем затемнение -->
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressedOverlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0.12" Duration="0:0:0.06"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressedOverlay"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.06"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <!-- Disabled -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- TextBox: без масштабирования при фокусе, только подсветка рамки -->
+    <Style TargetType="TextBox" x:Key="AnimatedTextBox">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushColor}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="5"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Bd"
+                            CornerRadius="6"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                        <ScrollViewer x:Name="PART_ContentHost"/>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                            <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.6"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ProgressBar" x:Key="SimpleProgressBar">
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="Background" Value="#ddd"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Border CornerRadius="10" Background="{TemplateBinding Background}" SnapsToDevicePixels="True" ClipToBounds="True">
+                        <Grid x:Name="PART_Track">
+                            <Rectangle x:Name="PART_Indicator"
+                                   Fill="{TemplateBinding Foreground}"
+                                   RadiusX="10" RadiusY="10"
+                                   HorizontalAlignment="Left"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <DrawingImage x:Key="PauseImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M144,144 V656 H656 V144 H144 Z">
+                <DrawingGroup.Transform>
+                    <TranslateTransform X="-144" Y="-144" />
+                </DrawingGroup.Transform>
+                <DrawingGroup Opacity="1">
+                    <DrawingGroup Opacity="1">
+                        <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M512,512z M0,0z M388.19,341.94L348.831,341.94C345.5849,341.94,342.9287,344.5962,342.9287,347.8423L342.9287,452.1423C342.9287,455.3884,345.5849,458.0446,348.831,458.0446L388.19,458.0446C391.4361,458.0446,394.0923,455.3884,394.0923,452.1423L394.0923,347.8423C394.0923,344.5923,391.4361,341.9361,388.19,341.9361z M382.2838,446.24L354.7328,446.24 354.7328,353.744 382.2838,353.744z">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#FFFFFF" Thickness="1" StartLineCap="Flat" EndLineCap="Flat" LineJoin="Miter" />
+                            </GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M512,512z M0,0z M451.17,341.94L410.826,341.94C407.5799,341.94,404.9237,344.5962,404.9237,347.8423L404.9237,452.1423C404.9237,455.3884,407.5799,458.0446,410.826,458.0446L451.17,458.0446C454.4161,458.0446,457.0723,455.3884,457.0723,452.1423L457.0723,347.8423C457.0723,344.5923,454.4161,341.9361,451.17,341.9361z M445.2638,446.24L416.7288,446.24 416.7288,353.744 445.2638,353.744z">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#FFFFFF" Thickness="1" StartLineCap="Flat" EndLineCap="Flat" LineJoin="Miter" />
+                            </GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="ResumeImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M144,144 V656 H656 V144 H144 Z">
+                <DrawingGroup.Transform>
+                    <TranslateTransform X="-144" Y="-144" />
+                </DrawingGroup.Transform>
+                <DrawingGroup Opacity="1">
+                    <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M512,512z M0,0z M439.75,395.47L366.047,343.615C364.2775,342.3377 361.9142,342.2361 359.9454,343.22047 357.9766,344.20484 356.797,346.27127 356.797,348.43527L356.797,452.14527C356.797,454.30937 357.9767,456.37577 359.9454,457.36007 360.83212,457.85226 361.7149,458.04757 362.6993,458.04757 363.879,458.04757 365.0626,457.65304 366.1446,456.96557L439.8476,405.11057C441.4218,404.02857 442.3085,402.15747 442.3085,400.29027 442.3085,398.41917 441.32412,396.54807 439.7499,395.46607z M368.508,440.732L368.508,359.845 426.07,400.286z">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#FFFFFF" Thickness="1" StartLineCap="Flat" EndLineCap="Flat" LineJoin="Miter" />
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="StopImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M144,144 V656 H656 V144 H144 Z">
+                <DrawingGroup.Transform>
+                    <TranslateTransform X="-144" Y="-144" />
+                </DrawingGroup.Transform>
+                <DrawingGroup Opacity="1">
+                    <GeometryDrawing Brush="#FFFFFF" Geometry="F1 M512,512z M0,0z M452.15,341.94L347.85,341.94C344.6039,341.94,341.9477,344.5962,341.9477,347.8423L341.9477,452.1423C341.9477,455.3884,344.6039,458.0446,347.85,458.0446L452.15,458.0446C455.3961,458.0446,458.0523,455.3884,458.0523,452.1423L458.0523,347.8423C458.0523,344.5923,455.3961,341.9361,452.15,341.9361z M446.2438,446.24L353.7478,446.24 353.7478,353.744 446.2438,353.744z">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#FFFFFF" Thickness="1" StartLineCap="Flat" EndLineCap="Flat" LineJoin="Miter" />
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+</ResourceDictionary>

@@ -1,0 +1,173 @@
+﻿<Window x:Class="EmailSenderApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:EmailSenderApp"
+        mc:Ignorable="d"
+        Title="Email Sender" Height="800" Width="1000" MinHeight="600" MinWidth="800"
+        WindowStartupLocation="CenterScreen">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- SMTP настройки (карточка) -->
+
+        <Expander IsExpanded="True">
+            <Border Grid.Row="0"
+                    Background="{StaticResource CardBrush}"
+                    CornerRadius="10"
+                    Padding="12"
+                    Margin="0,0,0,15">      
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.12"/>
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="SMTP Server:" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                    <TextBox x:Name="SmtpServerTextBox" Width="120" Style="{StaticResource AnimatedTextBox}" Margin="0 0 15 0" Text="smtp.mail.ru"/>
+                    <TextBlock Text="Port:" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                    <TextBox x:Name="SmtpPortTextBox" Width="60" Style="{StaticResource AnimatedTextBox}" Margin="0 0 15 0" Text="587"/>
+                    <TextBlock Text="Login:" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                    <TextBox x:Name="SmtpLoginTextBox" Width="190" Style="{StaticResource AnimatedTextBox}" Margin="0 0 15 0" Text=""/>
+                    <TextBlock Text="Password:" VerticalAlignment="Center" Margin="0 0 8 0"/>
+                    <TextBox x:Name="SmtpPasswordTextBox" Width="190" Style="{StaticResource AnimatedTextBox}" Margin="0 0 15 0" Text=""/>
+                </StackPanel>
+            </Border>
+            <Expander.Header>
+                <TextBlock VerticalAlignment="Center" Margin="0 0 8 0">SMTP settings</TextBlock>
+            </Expander.Header>
+        </Expander>
+        
+        <!-- Subject -->
+        <Border Grid.Row="1"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="10"
+                Padding="12"
+                Margin="0,0,0,15"
+                BorderBrush="{StaticResource BorderBrushColor}"
+                BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.10"/>
+            </Border.Effect>
+            <StackPanel>
+                <TextBlock Text="Subject" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBox x:Name="SubjectTextBox" Height="30" Style="{StaticResource AnimatedTextBox}" BorderThickness="0" Background="White"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Message -->
+        <Border Grid.Row="2"
+        Background="{StaticResource CardBrush}"
+        CornerRadius="10"
+        Padding="12"
+        Margin="0,0,0,15"
+        BorderBrush="{StaticResource BorderBrushColor}"
+        BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.10"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <!-- заголовок -->
+                    <RowDefinition Height="*"/>
+                    <!-- текстовое поле занимает всё оставшееся место -->
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Message" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBox Grid.Row="1"
+                 x:Name="MessageTextBox"
+                 AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto"
+                 TextWrapping="Wrap"
+                 Background="White"
+                 BorderThickness="0"
+                 Style="{StaticResource AnimatedTextBox}"
+                 VerticalAlignment="Stretch" />
+            </Grid>
+        </Border>
+
+
+        <!-- File select / buttons + attachments -->
+        <StackPanel Grid.Row="3" Margin="0,10,0,10" Orientation="Vertical">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Cursor="">
+                <Button x:Name="SelectFileButton" Content="Select Email File" Width="170" Style="{StaticResource AnimatedButton}" Margin="0 0 10 0" Click="SelectFileButton_Click"/>
+                <TextBlock x:Name="SelectedFileTextBlock" VerticalAlignment="Center" Text="No file selected" Foreground="{StaticResource TextMutedBrush}" FontStyle="Italic" FontWeight="Medium"/>
+                <Button x:Name="AttachFilesButton" Content="Attach Files" Width="140" Style="{StaticResource AnimatedButton}" Margin="30 0 0 0" Click="AttachFilesButton_Click"/>
+                <Button x:Name="SendEmailsButton" Content="Send Emails" Width="140" Style="{StaticResource AnimatedButton}" Margin="30 0 0 0" IsEnabled="True" Click="SendEmailsButton_Click"/>
+                <Button x:Name="PauseButton" ToolTip="Pause" Width="40" Style="{StaticResource AnimatedButton}" Margin="10 0 0 0" Click="PauseButton_Click" IsEnabled="False">
+                    <Image Source="{StaticResource PauseImage}"></Image>
+                </Button>
+                <Button x:Name="ResumeButton" ToolTip="Resume" Width="40" Style="{StaticResource AnimatedButton}" Margin="10 0 0 0" Click="ResumeButton_Click" IsEnabled="False">
+                    <Image Source="{StaticResource ResumeImage}"></Image>
+                </Button>
+                <Button x:Name="StopButton" ToolTip="Stop" Width="40" Style="{StaticResource AnimatedButton}" Margin="10 0 0 0" Click="StopButton_Click" IsEnabled="False">
+                    <Image Source="{StaticResource StopImage}"></Image>
+                </Button>
+            </StackPanel>
+
+            <WrapPanel x:Name="AttachmentsPanel" Margin="0,8,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="4"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="10"
+                Padding="12"
+                Margin="0,0,0,15"
+                BorderBrush="{StaticResource BorderBrushColor}"
+                BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.10"/>
+            </Border.Effect>
+            <StackPanel>
+                <TextBlock Text="URL Google Sheet:" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="160"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="GoogleSheetUrlTextBox" Height="30" Style="{StaticResource AnimatedTextBox}" BorderThickness="0" Background="White"/>
+                    <Button x:Name="LoadGoogleSheetButton" Grid.Column="1" Margin="15,0,0,8" Content="Load Google Sheet" Width="140" Height="30" Style="{StaticResource AnimatedButton}" Click="LoadGoogleSheetButton_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Progress -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 0 15">
+            <ProgressBar x:Name="SendProgressBar" Width="520" Style="{StaticResource SimpleProgressBar}"/>
+            <TextBlock x:Name="ProgressTextBlock" Text="0 / 0" Margin="15 0 0 0" VerticalAlignment="Center" Foreground="#444" FontWeight="Bold"/>
+            <TextBlock x:Name="RecipientTextBlock" Text="" Margin="15 0 0 0" VerticalAlignment="Center" Foreground="#444" FontWeight="Bold"/>
+        </StackPanel>
+
+        <Border Grid.Row="6"
+                Background="{StaticResource CardBrush}"
+                CornerRadius="10"
+                Padding="12"
+                BorderBrush="{StaticResource BorderBrushColor}"
+                BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.10"/>
+            </Border.Effect>
+            <StackPanel>
+                <TextBlock Text="Log:" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Height="120">
+                    <TextBox x:Name="LogTextBox"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             VerticalScrollBarVisibility="Auto"/>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
